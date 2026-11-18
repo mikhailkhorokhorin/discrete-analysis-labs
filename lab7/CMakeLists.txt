@@ -12,3 +12,12 @@ lab_executable(lab7_main
 lab_executable(lab7_solution
     SOURCES solution.cpp
 )
+
+lab_tests(lab7_tests
+    SOURCES
+        tests/min_path.cpp
+        tests/traversal.cpp
+        tests/e2e.cpp
+    LINK lab7_core
+    BINARIES lab7_main lab7_solution
+)
