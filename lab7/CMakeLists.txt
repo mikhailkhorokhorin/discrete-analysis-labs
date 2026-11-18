@@ -13,6 +13,11 @@ lab_executable(lab7_solution
     SOURCES solution.cpp
 )
 
+lab_executable(lab7_benchmark
+    SOURCES benchmark/benchmark.cpp
+    LINK lab7_core
+)
+
 lab_tests(lab7_tests
     SOURCES
         tests/min_path.cpp
