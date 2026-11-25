@@ -12,3 +12,12 @@ lab_executable(lab8_main
 lab_executable(lab8_solution
     SOURCES solution.cpp
 )
+
+lab_tests(lab8_tests
+    SOURCES
+        tests/topological_sort.cpp
+        tests/ordering.cpp
+        tests/e2e.cpp
+    LINK lab8_core
+    BINARIES lab8_main lab8_solution
+)
