@@ -13,6 +13,11 @@ lab_executable(lab8_solution
     SOURCES solution.cpp
 )
 
+lab_executable(lab8_benchmark
+    SOURCES benchmark/benchmark.cpp
+    LINK lab8_core
+)
+
 lab_tests(lab8_tests
     SOURCES
         tests/topological_sort.cpp
