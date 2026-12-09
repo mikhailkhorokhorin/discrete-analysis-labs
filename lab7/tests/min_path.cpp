@@ -6,13 +6,12 @@
 #include <cstddef>
 #include <cstdlib>
 #include <random>
-#include <string>
 #include <vector>
 
 namespace {
 
 long long bruteForce(const Matrix& matrix, std::size_t row, std::size_t column) {
-    const auto here = std::stoll(matrix[row][column]);
+    const long long here = matrix[row][column];
     if (row + 1 == matrix.size()) {
         return here;
     }
@@ -43,76 +42,81 @@ void expectValidPath(const Matrix& matrix, const PathResult& result) {
         if (row > 0) {
             EXPECT_LE(std::abs(column - result.columns[row - 1]), 1);
         }
-        sum += std::stoll(matrix[row][column]);
+        sum += matrix[row][column];
     }
-    EXPECT_EQ(std::to_string(sum), result.penalty);
+    EXPECT_EQ(sum, result.penalty);
+}
+
+TEST(CheapestColumnTest, ClampsRangeAndPrefersLeftmost) {
+    const std::vector<long long> row = {4, 2, 2, 7};
+    EXPECT_EQ(cheapestColumn(row, -1, 1), 1);
+    EXPECT_EQ(cheapestColumn(row, 1, 3), 1);
+    EXPECT_EQ(cheapestColumn(row, 2, 4), 2);
+    EXPECT_EQ(cheapestColumn(row, 0, 0), 0);
 }
 
 TEST(FindMinPathTest, SolvesStatementExample) {
-    const PathResult result = findMinPath({{"3", "1", "2"}, {"7", "4", "5"}, {"8", "6", "3"}});
-    EXPECT_EQ(result.penalty, "8");
+    const PathResult result = findMinPath({{3, 1, 2}, {7, 4, 5}, {8, 6, 3}});
+    EXPECT_EQ(result.penalty, 8);
     EXPECT_EQ(result.columns, (std::vector<int>{1, 1, 2}));
 }
 
 TEST(FindMinPathTest, FollowsDiagonalMoves) {
-    const PathResult right = findMinPath(
-        {{"1", "100", "100", "100"}, {"100", "1", "100", "100"}, {"100", "100", "1", "100"}});
-    EXPECT_EQ(right.penalty, "3");
+    const PathResult right =
+        findMinPath({{1, 100, 100, 100}, {100, 1, 100, 100}, {100, 100, 1, 100}});
+    EXPECT_EQ(right.penalty, 3);
     EXPECT_EQ(right.columns, (std::vector<int>{0, 1, 2}));
-    const PathResult left =
-        findMinPath({{"100", "100", "1"}, {"100", "1", "100"}, {"1", "100", "100"}});
-    EXPECT_EQ(left.penalty, "3");
+    const PathResult left = findMinPath({{100, 100, 1}, {100, 1, 100}, {1, 100, 100}});
+    EXPECT_EQ(left.penalty, 3);
     EXPECT_EQ(left.columns, (std::vector<int>{2, 1, 0}));
 }
 
 TEST(FindMinPathTest, CannotJumpOverAColumn) {
-    const Matrix matrix = {{"1", "50", "50"}, {"50", "50", "1"}};
+    const Matrix matrix = {{1, 50, 50}, {50, 50, 1}};
     const PathResult result = findMinPath(matrix);
-    EXPECT_EQ(result.penalty, "51");
+    EXPECT_EQ(result.penalty, 51);
     expectValidPath(matrix, result);
 }
 
 TEST(FindMinPathTest, StaysInsideBorderColumns) {
-    const PathResult left = findMinPath({{"1", "5"}, {"1", "5"}, {"1", "5"}});
-    EXPECT_EQ(left.columns, (std::vector<int>{0, 0, 0}));
-    const PathResult right = findMinPath({{"5", "1"}, {"5", "1"}, {"5", "1"}});
-    EXPECT_EQ(right.columns, (std::vector<int>{1, 1, 1}));
+    EXPECT_EQ(findMinPath({{1, 5}, {1, 5}, {1, 5}}).columns, (std::vector<int>{0, 0, 0}));
+    EXPECT_EQ(findMinPath({{5, 1}, {5, 1}, {5, 1}}).columns, (std::vector<int>{1, 1, 1}));
 }
 
 TEST(FindMinPathTest, BreaksTiesTowardsTheLeftmostColumn) {
-    const PathResult result = findMinPath({{"1", "1", "1"}, {"1", "1", "1"}});
-    EXPECT_EQ(result.penalty, "2");
+    const PathResult result = findMinPath({{1, 1, 1}, {1, 1, 1}});
+    EXPECT_EQ(result.penalty, 2);
     EXPECT_EQ(result.columns, (std::vector<int>{0, 0}));
 
-    const PathResult leftParent = findMinPath({{"1", "1"}, {"5", "1"}});
-    EXPECT_EQ(leftParent.penalty, "2");
+    const PathResult leftParent = findMinPath({{1, 1}, {5, 1}});
+    EXPECT_EQ(leftParent.penalty, 2);
     EXPECT_EQ(leftParent.columns, (std::vector<int>{0, 1}));
 
-    const PathResult centerParent = findMinPath({{"2", "1", "1"}, {"9", "9", "1"}});
-    EXPECT_EQ(centerParent.penalty, "2");
+    const PathResult centerParent = findMinPath({{2, 1, 1}, {9, 9, 1}});
+    EXPECT_EQ(centerParent.penalty, 2);
     EXPECT_EQ(centerParent.columns, (std::vector<int>{1, 2}));
 }
 
 TEST(FindMinPathTest, HandlesSingleColumnAndSingleRow) {
-    EXPECT_EQ(findMinPath({{"4"}, {"5"}, {"6"}}).penalty, "15");
-    const PathResult row = findMinPath({{"7", "3", "9"}});
-    EXPECT_EQ(row.penalty, "3");
+    EXPECT_EQ(findMinPath({{4}, {5}, {6}}).penalty, 15);
+    const PathResult row = findMinPath({{7, 3, 9}});
+    EXPECT_EQ(row.penalty, 3);
     EXPECT_EQ(row.columns, (std::vector<int>{1}));
 }
 
 TEST(FindMinPathTest, MatchesBruteForceOnRandomMatrices) {
     std::mt19937 generator(6);
     std::uniform_int_distribution<std::size_t> size(1, 7);
-    std::uniform_int_distribution<int> value(-5, 5);
+    std::uniform_int_distribution<long long> value(-5, 5);
     for (int round = 0; round < 500; ++round) {
-        std::vector matrix(size(generator), std::vector<std::string>(size(generator)));
+        Matrix matrix(size(generator), std::vector<long long>(size(generator)));
         for (auto& row : matrix) {
-            for (auto& cell : row) {
-                cell = std::to_string(value(generator));
+            for (long long& cell : row) {
+                cell = value(generator);
             }
         }
         const PathResult result = findMinPath(matrix);
-        ASSERT_EQ(result.penalty, std::to_string(bruteForce(matrix)));
+        ASSERT_EQ(result.penalty, bruteForce(matrix));
         expectValidPath(matrix, result);
     }
 }

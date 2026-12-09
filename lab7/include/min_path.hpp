@@ -1,16 +1,13 @@
 #pragma once
 
-#include <string>
-#include <string_view>
 #include <vector>
 
-using Matrix = std::vector<std::vector<std::string>>;
+using Matrix = std::vector<std::vector<long long>>;
 
 struct PathResult {
-    std::string penalty;
+    long long penalty = 0;
     std::vector<int> columns;
 };
 
-bool lessPenalty(std::string_view a, std::string_view b);
-std::string addPenalties(std::string_view a, std::string_view b);
+int cheapestColumn(const std::vector<long long>& row, int left, int right);
 PathResult findMinPath(Matrix dp);

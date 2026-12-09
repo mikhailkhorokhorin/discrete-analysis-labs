@@ -5,7 +5,6 @@
 #include <iomanip>
 #include <iostream>
 #include <ratio>
-#include <string>
 #include <vector>
 
 #include "min_path.hpp"
@@ -42,29 +41,24 @@ bool bruteForceFits(const Matrix& matrix) {
     return true;
 }
 
-void searchPaths(const Matrix& matrix, std::size_t row, std::size_t column, std::string sum,
-                 std::string& best) {
-    sum = addPenalties(sum, matrix[row][column]);
+long long searchPaths(const Matrix& matrix, std::size_t row, std::size_t column) {
+    const long long here = matrix[row][column];
     if (row + 1 == matrix.size()) {
-        if (lessPenalty(sum, best)) {
-            best = sum;
-        }
-        return;
+        return here;
     }
     const std::size_t first = column == 0 ? 0 : column - 1;
     const std::size_t last = std::min(column + 1, matrix[row].size() - 1);
-    for (std::size_t next = first; next <= last; ++next) {
-        searchPaths(matrix, row + 1, next, sum, best);
+    long long best = searchPaths(matrix, row + 1, first);
+    for (std::size_t next = first + 1; next <= last; ++next) {
+        best = std::min(best, searchPaths(matrix, row + 1, next));
     }
+    return here + best;
 }
 
-std::string bruteForce(const Matrix& matrix) {
-    std::string best = "0";
-    for (const auto& row : matrix) {
-        best = addPenalties(best, row.front());
-    }
-    for (std::size_t column = 0; column < matrix.front().size(); ++column) {
-        searchPaths(matrix, 0, column, "0", best);
+long long bruteForce(const Matrix& matrix) {
+    long long best = searchPaths(matrix, 0, 0);
+    for (std::size_t column = 1; column < matrix.front().size(); ++column) {
+        best = std::min(best, searchPaths(matrix, 0, column));
     }
     return best;
 }
@@ -89,9 +83,6 @@ int main() {
         dynamic = findMinPath(matrix);
         time = elapsedSince(start);
     }
-    if (dynamic.columns.empty()) {
-        return 1;
-    }
     std::cout << "DP time: " << median(dynamicTimes) << "us\n";
     std::cout << "DP penalty: " << dynamic.penalty << "\n";
 
@@ -101,7 +92,7 @@ int main() {
     }
 
     Timings bruteTimes{};
-    std::string brute;
+    long long brute = 0;
     for (double& time : bruteTimes) {
         const auto start = Clock::now();
         brute = bruteForce(matrix);

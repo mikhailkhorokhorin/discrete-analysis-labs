@@ -1,138 +1,72 @@
 #include <algorithm>
+#include <cstddef>
 #include <iostream>
-#include <string>
-#include <string_view>
-#include <utility>
 #include <vector>
 
-using Matrix = std::vector<std::vector<std::string>>;
+using Matrix = std::vector<std::vector<long long>>;
 
 struct PathResult {
-    std::string penalty;
+    long long penalty = 0;
     std::vector<int> columns;
 };
 
 Matrix readMatrix(std::istream& input) {
-    int n, m;
-    if (!(input >> n >> m) || n < 1 || n > 1000 || m < 1 || m > 1000) {
+    int n = 0;
+    int m = 0;
+    input >> n >> m;
+    if (n < 1 || m < 1) {
         return {};
     }
 
-    Matrix matrix(n, std::vector<std::string>(m));
+    Matrix matrix(n, std::vector<long long>(m));
     for (auto& row : matrix) {
-        for (auto& cell : row) {
-            if (!(input >> cell)) {
-                return {};
-            }
-            const bool negative = cell.front() == '-';
-            const std::size_t start = negative || cell.front() == '+' ? 1 : 0;
-            if (start == cell.size() || cell.find_first_not_of("0123456789", start) != cell.npos) {
-                return {};
-            }
-            const auto digit = cell.find_first_not_of('0', start);
-            if (digit == cell.npos) {
-                cell = "0";
-            } else {
-                const std::size_t keepSign = negative ? 1 : 0;
-                cell.erase(keepSign, digit - keepSign);
-            }
+        for (long long& cell : row) {
+            input >> cell;
         }
     }
     return matrix;
 }
 
-namespace {
+int cheapestColumn(const std::vector<long long>& row, int left, int right) {
+    left = std::max(left, 0);
+    right = std::min(right, static_cast<int>(row.size()) - 1);
 
-bool smallerMagnitude(std::string_view a, std::string_view b) {
-    return a.size() == b.size() ? a < b : a.size() < b.size();
-}
-
-}
-
-bool lessPenalty(std::string_view a, std::string_view b) {
-    if (a.front() == '-' && b.front() == '-') {
-        return smallerMagnitude(b, a);
-    }
-    if (a.front() == '-' || b.front() == '-') {
-        return a.front() == '-';
-    }
-    return smallerMagnitude(a, b);
-}
-
-std::string addPenalties(std::string_view a, std::string_view b) {
-    bool negative = a.front() == '-';
-    const bool subtract = negative != (b.front() == '-');
-    a.remove_prefix(negative);
-    b.remove_prefix(b.front() == '-');
-
-    if (smallerMagnitude(a, b)) {
-        std::swap(a, b);
-        if (subtract) {
-            negative = !negative;
+    int best = left;
+    for (int k = left + 1; k <= right; ++k) {
+        if (row[k] < row[best]) {
+            best = k;
         }
     }
-
-    std::string digits;
-    int carry = 0;
-    while (!a.empty()) {
-        int digit = a.back() - '0' + carry;
-        a.remove_suffix(1);
-        if (!b.empty()) {
-            const int other = b.back() - '0';
-            digit += subtract ? -other : other;
-            b.remove_suffix(1);
-        }
-        carry = digit < 0 ? -1 : digit / 10;
-        digits += static_cast<char>('0' + digit - 10 * carry);
-    }
-    if (carry > 0) {
-        digits += '1';
-    }
-    while (digits.size() > 1 && digits.back() == '0') {
-        digits.pop_back();
-    }
-    if (negative && digits != "0") {
-        digits += '-';
-    }
-    std::ranges::reverse(digits);
-    return digits;
+    return best;
 }
 
 PathResult findMinPath(Matrix dp) {
-    if (dp.empty() || dp.front().empty()) {
-        return {};
-    }
     const int n = static_cast<int>(dp.size());
-    const int m = static_cast<int>(dp.front().size());
-
-    const auto cheapest = [&](int i, int left, int right) {
-        const auto& row = dp[i];
-        const auto first = row.begin() + std::max(0, left);
-        const auto end = row.begin() + std::min(m, right + 1);
-        return static_cast<int>(std::min_element(first, end, lessPenalty) - row.begin());
-    };
+    const int m = static_cast<int>(dp[0].size());
 
     for (int i = 1; i < n; ++i) {
         for (int j = 0; j < m; ++j) {
-            const int k = cheapest(i - 1, j - 1, j + 1);
-            dp[i][j] = addPenalties(dp[i][j], dp[i - 1][k]);
+            dp[i][j] += dp[i - 1][cheapestColumn(dp[i - 1], j - 1, j + 1)];
         }
     }
 
-    int j = cheapest(n - 1, 0, m - 1);
-    PathResult result{dp.back()[j], std::vector<int>(n)};
-    result.columns.back() = j;
+    std::vector<int> columns(n);
+    columns[n - 1] = cheapestColumn(dp[n - 1], 0, m - 1);
     for (int i = n - 2; i >= 0; --i) {
-        j = cheapest(i, j - 1, j + 1);
-        result.columns[i] = j;
+        columns[i] = cheapestColumn(dp[i], columns[i + 1] - 1, columns[i + 1] + 1);
     }
-    return result;
+
+    return {dp[n - 1][columns[n - 1]], columns};
 }
 
 void writePath(std::ostream& output, const PathResult& result) {
     output << result.penalty << '\n';
-    for (int i = 0; i < static_cast<int>(result.columns.size()); ++i) {
-        output << (i ? " (" : "(") << i + 1 << ',' << result.columns[i] + 1 << ')';
+
+    for (std::size_t i = 0; i < result.columns.size(); ++i) {
+        if (i > 0) {
+            output << ' ';
+        }
+        output << '(' << i + 1 << ',' << result.columns[i] + 1 << ')';
     }
     output << '\n';
 }
@@ -141,9 +75,10 @@ int main() {
     std::ios::sync_with_stdio(false);
     std::cin.tie(nullptr);
 
-    const auto result = findMinPath(readMatrix(std::cin));
-    if (result.columns.empty()) {
+    const Matrix matrix = readMatrix(std::cin);
+    if (matrix.empty()) {
         return 1;
     }
-    writePath(std::cout, result);
+
+    writePath(std::cout, findMinPath(matrix));
 }

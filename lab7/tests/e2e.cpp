@@ -51,34 +51,24 @@ TEST_P(E2eTest, SolvesMaximalMatrix) {
     EXPECT_EQ(result.out, std::to_string(size) + "\n" + expectedPath + "\n");
 }
 
-TEST_P(E2eTest, ReportsInvalidInput) {
-    const auto missing = run("3 3\n1 2 3\n4 5 6\n");
-    EXPECT_EQ(missing.exitCode, 1);
-    EXPECT_TRUE(missing.out.empty());
-
-    const auto size = run("0 5\n");
-    EXPECT_EQ(size.exitCode, 1);
-    EXPECT_TRUE(size.out.empty());
-
-    const auto garbage = run("2 2\n1 2\nx 4\n");
-    EXPECT_EQ(garbage.exitCode, 1);
-    EXPECT_TRUE(garbage.out.empty());
-
-    const auto empty = run("");
-    EXPECT_EQ(empty.exitCode, 1);
-    EXPECT_TRUE(empty.out.empty());
+TEST_P(E2eTest, RejectsMissingDimensions) {
+    for (const auto* text : {"", "0 5\n", "x y\n"}) {
+        const auto result = run(text);
+        EXPECT_EQ(result.exitCode, 1) << text;
+        EXPECT_TRUE(result.out.empty()) << text;
+    }
 }
 
-TEST_P(E2eTest, SolvesPreviouslyRejectedLargePenalties) {
-    const auto large =
-        run("2 2\n18446744073709551616 18446744073709551617\n"
-            "18446744073709551617 18446744073709551616\n");
-    EXPECT_EQ(large.exitCode, 0);
-    EXPECT_EQ(large.out, "36893488147419103232\n(1,1) (2,2)\n");
+TEST_P(E2eTest, SolvesNegativeAndNearLimitPenalties) {
+    const auto negative = run("2 3\n-1 -9 -1\n-2 5 -3\n");
+    EXPECT_EQ(negative.exitCode, 0);
+    EXPECT_EQ(negative.out, "-12\n(1,2) (2,3)\n");
 
-    const auto carry = run("2 2\n18446744073709551615 18446744073709551615\n1 2\n");
-    EXPECT_EQ(carry.exitCode, 0);
-    EXPECT_EQ(carry.out, "18446744073709551616\n(1,1) (2,1)\n");
+    const auto large =
+        run("2 2\n4611686018427387904 9223372036854775807\n"
+            "4611686018427387903 4611686018427387903\n");
+    EXPECT_EQ(large.exitCode, 0);
+    EXPECT_EQ(large.out, "9223372036854775807\n(1,1) (2,1)\n");
 }
 
 INSTANTIATE_TEST_SUITE_P(Binaries, E2eTest,

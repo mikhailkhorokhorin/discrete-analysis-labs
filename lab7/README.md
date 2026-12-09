@@ -11,7 +11,7 @@ Variant: dynamic programming, problem E.5.
 - Input: $n$ and $m$ ($2 \le n, m \le 1000$), then $n$ rows of $m$ numbers. Numbers are separated by any whitespace.
 - Output: the minimal penalty on the first line and the $n$ cells of an optimal path as `(row,column)` on the second line, rows and columns counted from 1.
 - If several paths are optimal, the path ending in the leftmost column is printed, and every step back goes to the leftmost of the best previous cells.
-- Cell values and totals are exact decimal integers. The reader also accepts signed costs and single-row or single-column matrices. Empty dimensions and malformed tokens exit with code 1.
+- Cell values and path penalties are `long long`: signed and up to $2^{63} - 1$ in absolute value. Single-row and single-column matrices are accepted. Missing or non-positive dimensions exit with code 1.
 
 ## Algorithm
 
@@ -20,21 +20,21 @@ Let $D_{i,j}$ be the minimal penalty of a path from the top row to cell $(i, j)$
 $$D_{1,j} = A_{1,j}, \qquad D_{i,j} = A_{i,j} + \min(D_{i-1,j-1}, D_{i-1,j}, D_{i-1,j+1}),$$
 
 where the neighbours outside the matrix are skipped. The answer is $\min_j D_{n,j}$.
-To recover the path, start at the leftmost minimum in the last row and choose the cheapest neighbouring cell in each preceding row. Scanning from left to right resolves ties consistently.
+`cheapestColumn` returns the leftmost minimum of a row segment. It picks the predecessor of every cell, the answer in the last row and every step back: from the end of the path, each preceding row moves to its cheapest neighbour of the current column.
 
 | | Complexity |
 | --- | --- |
-| Time | $O(n \cdot m)$: three candidates per cell, in arithmetic operations |
-| Memory | $O(n \cdot m)$: the accumulated penalties, in table entries |
+| Time | $O(n \cdot m)$: three candidates per cell |
+| Memory | $O(n \cdot m)$: the accumulated penalties |
 
-The table reuses the input matrix. For integers with up to $d$ decimal digits, addition and comparison take $O(d)$ time and each entry occupies $O(d)$ space.
+The table is a copy of the input matrix. The path needs one column per row.
 
 ## Files
 
 | Path | Content |
 | --- | --- |
-| `include/min_path.hpp`, `src/min_path.cpp` | `findMinPath`: the DP and the path restoration |
-| `include/traversal.hpp`, `src/traversal.cpp` | `readMatrix` (parsing and validation), `writePath` (penalty and 1-based coordinates) |
+| `include/min_path.hpp`, `src/min_path.cpp` | `cheapestColumn`, `findMinPath`: the DP and the path restoration |
+| `include/traversal.hpp`, `src/traversal.cpp` | `readMatrix` (dimensions and cells), `writePath` (penalty and 1-based coordinates) |
 | `app/main.cpp` | `lab7_main`: reads stdin, writes the answer to stdout |
 | `solution.cpp` | `lab7_solution`: the same program in one file for the checker |
 | `tests/` | unit tests (including random matrices against brute force) and e2e tests on `tests/data/NN.in` and `NN.out` for both binaries |
