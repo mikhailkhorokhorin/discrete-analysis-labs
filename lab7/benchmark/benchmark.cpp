@@ -1,11 +1,11 @@
 #include <algorithm>
 #include <array>
 #include <chrono>
-#include <climits>
 #include <cstddef>
 #include <iomanip>
 #include <iostream>
 #include <ratio>
+#include <string>
 #include <vector>
 
 #include "min_path.hpp"
@@ -42,14 +42,13 @@ bool bruteForceFits(const Matrix& matrix) {
     return true;
 }
 
-void searchPaths(const Matrix& matrix, std::size_t row, std::size_t column, unsigned long long sum,
-                 unsigned long long& best) {
-    if (matrix[row][column] > ULLONG_MAX - sum) {
-        return;
-    }
-    sum += matrix[row][column];
+void searchPaths(const Matrix& matrix, std::size_t row, std::size_t column, std::string sum,
+                 std::string& best) {
+    sum = addPenalties(sum, matrix[row][column]);
     if (row + 1 == matrix.size()) {
-        best = std::min(best, sum);
+        if (lessPenalty(sum, best)) {
+            best = sum;
+        }
         return;
     }
     const std::size_t first = column == 0 ? 0 : column - 1;
@@ -59,10 +58,13 @@ void searchPaths(const Matrix& matrix, std::size_t row, std::size_t column, unsi
     }
 }
 
-unsigned long long bruteForce(const Matrix& matrix) {
-    unsigned long long best = ULLONG_MAX;
+std::string bruteForce(const Matrix& matrix) {
+    std::string best = "0";
+    for (const auto& row : matrix) {
+        best = addPenalties(best, row.front());
+    }
     for (std::size_t column = 0; column < matrix.front().size(); ++column) {
-        searchPaths(matrix, 0, column, 0, best);
+        searchPaths(matrix, 0, column, "0", best);
     }
     return best;
 }
@@ -99,7 +101,7 @@ int main() {
     }
 
     Timings bruteTimes{};
-    unsigned long long brute = 0;
+    std::string brute;
     for (double& time : bruteTimes) {
         const auto start = Clock::now();
         brute = bruteForce(matrix);

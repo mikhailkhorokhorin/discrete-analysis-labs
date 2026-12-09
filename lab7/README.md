@@ -11,7 +11,7 @@ Variant: dynamic programming, problem E.5.
 - Input: $n$ and $m$ ($2 \le n, m \le 1000$), then $n$ rows of $m$ numbers. Numbers are separated by any whitespace.
 - Output: the minimal penalty on the first line and the $n$ cells of an optimal path as `(row,column)` on the second line, rows and columns counted from 1.
 - If several paths are optimal, the path ending in the leftmost column is printed, and every step back goes to the leftmost of the best previous cells.
-- Cell values and the optimal total must fit in an unsigned 64-bit integer. Unrepresentable routes are skipped. Invalid input or a total beyond this range exits with code 1.
+- Cell values and totals are exact decimal integers. The reader also accepts signed costs and single-row or single-column matrices. Empty dimensions and malformed tokens exit with code 1.
 
 ## Algorithm
 
@@ -20,17 +20,14 @@ Let $D_{i,j}$ be the minimal penalty of a path from the top row to cell $(i, j)$
 $$D_{1,j} = A_{1,j}, \qquad D_{i,j} = A_{i,j} + \min(D_{i-1,j-1}, D_{i-1,j}, D_{i-1,j+1}),$$
 
 where the neighbours outside the matrix are skipped. The answer is $\min_j D_{n,j}$.
-Each cell stores the column of its cheapest reachable predecessor. Starting at the cheapest reachable cell in the last row, follow those columns backwards to recover the path.
-The path stores one column per row. For example, the zero-based columns [1, 1, 2] print as `(1,2) (2,2) (3,3)`.
-When several predecessors give the same minimum, the DP records the leftmost one. Reconstruction follows those recorded choices.
-Only the penalty would need two rows of $D$; this implementation stores the predecessors for all rows.
+To recover the path, start at the leftmost minimum in the last row and choose the cheapest neighbouring cell in each preceding row. Scanning from left to right resolves ties consistently.
 
 | | Complexity |
 | --- | --- |
-| Time | $O(n \cdot m)$: three candidates per cell |
-| Memory | $O(n \cdot m)$: the accumulated penalties and one predecessor per cell |
+| Time | $O(n \cdot m)$: three candidates per cell, in arithmetic operations |
+| Memory | $O(n \cdot m)$: the accumulated penalties, in table entries |
 
-The table reuses the input matrix.
+The table reuses the input matrix. For integers with up to $d$ decimal digits, addition and comparison take $O(d)$ time and each entry occupies $O(d)$ space.
 
 ## Files
 

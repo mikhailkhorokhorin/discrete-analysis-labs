@@ -1,21 +1,31 @@
 #include "traversal.hpp"
 
-#include <cctype>
 #include <istream>
 #include <ostream>
 
 Matrix readMatrix(std::istream& input) {
     int n, m;
-    if (!(input >> n >> m) || n < 2 || n > 1000 || m < 2 || m > 1000) {
+    if (!(input >> n >> m) || n < 1 || n > 1000 || m < 1 || m > 1000) {
         return {};
     }
 
-    Matrix matrix(n, std::vector<unsigned long long>(m));
+    Matrix matrix(n, std::vector<std::string>(m));
     for (auto& row : matrix) {
         for (auto& cell : row) {
-            if ((input >> std::ws).peek() == '-' || !(input >> cell) ||
-                (!std::isspace(input.peek()) && !input.eof())) {
+            if (!(input >> cell)) {
                 return {};
+            }
+            const bool negative = cell.front() == '-';
+            const std::size_t start = negative || cell.front() == '+' ? 1 : 0;
+            if (start == cell.size() || cell.find_first_not_of("0123456789", start) != cell.npos) {
+                return {};
+            }
+            const auto digit = cell.find_first_not_of('0', start);
+            if (digit == cell.npos) {
+                cell = "0";
+            } else {
+                const std::size_t keepSign = negative ? 1 : 0;
+                cell.erase(keepSign, digit - keepSign);
             }
         }
     }

@@ -56,7 +56,7 @@ TEST_P(E2eTest, ReportsInvalidInput) {
     EXPECT_EQ(missing.exitCode, 1);
     EXPECT_TRUE(missing.out.empty());
 
-    const auto size = run("1 5\n1 2 3 4 5\n");
+    const auto size = run("0 5\n");
     EXPECT_EQ(size.exitCode, 1);
     EXPECT_TRUE(size.out.empty());
 
@@ -69,14 +69,16 @@ TEST_P(E2eTest, ReportsInvalidInput) {
     EXPECT_TRUE(empty.out.empty());
 }
 
-TEST_P(E2eTest, RejectsOutOfRange) {
-    for (const auto* text : {"2 2\n18446744073709551616 18446744073709551617\n18446744073709551617 "
-                             "18446744073709551616\n",
-                             "2 2\n18446744073709551615 18446744073709551615\n1 2\n"}) {
-        const auto result = run(text);
-        EXPECT_EQ(result.exitCode, 1);
-        EXPECT_TRUE(result.out.empty());
-    }
+TEST_P(E2eTest, SolvesPreviouslyRejectedLargePenalties) {
+    const auto large =
+        run("2 2\n18446744073709551616 18446744073709551617\n"
+            "18446744073709551617 18446744073709551616\n");
+    EXPECT_EQ(large.exitCode, 0);
+    EXPECT_EQ(large.out, "36893488147419103232\n(1,1) (2,2)\n");
+
+    const auto carry = run("2 2\n18446744073709551615 18446744073709551615\n1 2\n");
+    EXPECT_EQ(carry.exitCode, 0);
+    EXPECT_EQ(carry.out, "18446744073709551616\n(1,1) (2,1)\n");
 }
 
 INSTANTIATE_TEST_SUITE_P(Binaries, E2eTest,
