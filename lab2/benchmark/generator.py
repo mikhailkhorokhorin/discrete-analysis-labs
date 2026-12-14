@@ -13,7 +13,9 @@ def generate_words(count: int, max_length: int, rng: random.Random) -> list[str]
     words: list[str] = []
     seen: set[str] = set()
     while len(words) < count:
-        word = "".join(rng.choices(string.ascii_lowercase, k=rng.randint(1, max_length)))
+        word = "".join(
+            rng.choices(string.ascii_lowercase, k=rng.randint(1, max_length))
+        )
         if word not in seen:
             seen.add(word)
             words.append(word)
@@ -38,7 +40,9 @@ def main() -> None:
 
     rng = random.Random(seed)
     commands = build_commands(generate_words(count, max_length, rng), rng)
-    OUTPUT_PATH.write_text("".join(f"{command}\n" for command in commands), encoding="utf-8")
+    OUTPUT_PATH.write_text(
+        "".join(f"{command}\n" for command in commands), encoding="utf-8"
+    )
 
 
 if __name__ == "__main__":

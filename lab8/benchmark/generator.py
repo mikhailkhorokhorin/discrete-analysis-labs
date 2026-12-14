@@ -30,7 +30,9 @@ def main() -> None:
         print("objects must be at least 2 and constraints must be non-negative")
         sys.exit(1)
 
-    OUTPUT_PATH.write_text(generate(objects, constraints, random.Random(seed)), encoding="utf-8")
+    OUTPUT_PATH.write_text(
+        generate(objects, constraints, random.Random(seed)), encoding="utf-8"
+    )
 
 
 if __name__ == "__main__":

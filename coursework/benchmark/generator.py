@@ -26,7 +26,9 @@ def main() -> None:
         print("length must be positive and alphabet must be between 1 and 26")
         sys.exit(1)
 
-    OUTPUT_PATH.write_text(generate(length, alphabet, random.Random(seed)), encoding="utf-8")
+    OUTPUT_PATH.write_text(
+        generate(length, alphabet, random.Random(seed)), encoding="utf-8"
+    )
 
 
 if __name__ == "__main__":

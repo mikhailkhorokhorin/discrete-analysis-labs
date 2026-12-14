@@ -13,13 +13,17 @@ DEFAULT_ALPHABET_SIZE = 10
 def format_lines(pattern: list[int], text: list[int]) -> str:
     lines = [" ".join(str(token) for token in pattern)]
     for start in range(0, len(text), WORDS_PER_LINE):
-        lines.append(" ".join(str(token) for token in text[start : start + WORDS_PER_LINE]))
+        lines.append(
+            " ".join(str(token) for token in text[start : start + WORDS_PER_LINE])
+        )
     return "".join(f"{line}\n" for line in lines)
 
 
 def main() -> None:
     if len(sys.argv) < 2:
-        print("Usage: python3 generator.py <text_len> [pattern_len] [seed] [alphabet_size]")
+        print(
+            "Usage: python3 generator.py <text_len> [pattern_len] [seed] [alphabet_size]"
+        )
         sys.exit(1)
 
     text_length = int(sys.argv[1])
@@ -28,7 +32,9 @@ def main() -> None:
     alphabet_size = int(sys.argv[4]) if len(sys.argv) > 4 else DEFAULT_ALPHABET_SIZE
 
     if text_length < 0 or pattern_length < 1 or alphabet_size < 1:
-        print("text_len must be non-negative; pattern_len and alphabet_size must be positive")
+        print(
+            "text_len must be non-negative; pattern_len and alphabet_size must be positive"
+        )
         sys.exit(1)
 
     rng = random.Random(seed)

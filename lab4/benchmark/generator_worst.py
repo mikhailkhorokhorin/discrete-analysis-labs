@@ -11,7 +11,9 @@ LAST_TOKEN = 2
 def format_lines(pattern: list[int], text: list[int]) -> str:
     lines = [" ".join(str(token) for token in pattern)]
     for start in range(0, len(text), WORDS_PER_LINE):
-        lines.append(" ".join(str(token) for token in text[start : start + WORDS_PER_LINE]))
+        lines.append(
+            " ".join(str(token) for token in text[start : start + WORDS_PER_LINE])
+        )
     return "".join(f"{line}\n" for line in lines)
 
 
