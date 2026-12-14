@@ -26,7 +26,11 @@ RUN apt-get update \
             texlive-latex-recommended \
             texlive-latex-extra \
             texlive-fonts-recommended \
+            texlive-lang-cyrillic \
+            texlive-luatex \
             lmodern \
+            fonts-liberation \
+            fonts-dejavu-core \
             latexmk \
             chktex; \
     fi \
