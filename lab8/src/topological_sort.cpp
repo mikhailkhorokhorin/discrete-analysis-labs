@@ -1,40 +1,39 @@
 #include "topological_sort.hpp"
 
-#include <cstddef>
 #include <functional>
-#include <optional>
 #include <queue>
-#include <vector>
 
-std::optional<Order> topologicalSort(std::size_t count,
-                                     const std::vector<Constraint>& constraints) {
-    std::vector<std::vector<std::size_t>> next(count + 1);
-    std::vector<std::size_t> indegree(count + 1, 0);
-    for (const Constraint& constraint : constraints) {
-        next[constraint.before].push_back(constraint.after);
-        ++indegree[constraint.after];
+std::optional<Order> topologicalSort(const Graph& graph) {
+    const int n = static_cast<int>(graph.size());
+
+    std::vector<int> incoming(n);
+    for (const auto& targets : graph) {
+        for (int to : targets) {
+            ++incoming[to];
+        }
     }
 
-    std::priority_queue<std::size_t, std::vector<std::size_t>, std::greater<>> ready;
-    for (std::size_t object = 1; object <= count; ++object) {
-        if (indegree[object] == 0) {
-            ready.push(object);
+    std::priority_queue<int, std::vector<int>, std::greater<>> ready;
+    for (int v = 0; v < n; ++v) {
+        if (incoming[v] == 0) {
+            ready.push(v);
         }
     }
 
     Order order;
-    order.reserve(count);
     while (!ready.empty()) {
-        const std::size_t object = ready.top();
+        const int v = ready.top();
         ready.pop();
-        order.push_back(object);
-        for (const std::size_t target : next[object]) {
-            if (--indegree[target] == 0) {
-                ready.push(target);
+        order.push_back(v);
+
+        for (int to : graph[v]) {
+            if (--incoming[to] == 0) {
+                ready.push(to);
             }
         }
     }
-    if (order.size() != count) {
+
+    if (static_cast<int>(order.size()) < n) {
         return std::nullopt;
     }
     return order;

@@ -1,9 +1,9 @@
 #pragma once
 
 #include <iosfwd>
-#include <string>
+#include <optional>
 
 #include "topological_sort.hpp"
 
-std::string formatOrder(const Order& order);
-void runOrdering(std::istream& input, std::ostream& output);
+std::optional<Graph> readGraph(std::istream& input);
+void writeOrder(std::ostream& output, const std::optional<Order>& order);

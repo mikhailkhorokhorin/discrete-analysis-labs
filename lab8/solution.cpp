@@ -1,127 +1,92 @@
-#include <charconv>
 #include <cstddef>
-#include <exception>
 #include <functional>
-#include <iosfwd>
 #include <iostream>
-#include <istream>
 #include <optional>
-#include <ostream>
 #include <queue>
-#include <stdexcept>
-#include <string>
-#include <system_error>
 #include <vector>
 
-using Order = std::vector<std::size_t>;
+using Graph = std::vector<std::vector<int>>;
+using Order = std::vector<int>;
 
-struct Constraint {
-    std::size_t before = 0;
-    std::size_t after = 0;
-};
-
-std::optional<Order> topologicalSort(std::size_t count, const std::vector<Constraint>& constraints);
-
-std::string formatOrder(const Order& order);
-void runOrdering(std::istream& input, std::ostream& output);
-
-std::optional<Order> topologicalSort(std::size_t count,
-                                     const std::vector<Constraint>& constraints) {
-    std::vector<std::vector<std::size_t>> next(count + 1);
-    std::vector<std::size_t> indegree(count + 1, 0);
-    for (const Constraint& constraint : constraints) {
-        next[constraint.before].push_back(constraint.after);
-        ++indegree[constraint.after];
+std::optional<Graph> readGraph(std::istream& input) {
+    int n = 0;
+    int m = 0;
+    if (!(input >> n >> m) || n < 0 || m < 0) {
+        return std::nullopt;
     }
 
-    std::priority_queue<std::size_t, std::vector<std::size_t>, std::greater<>> ready;
-    for (std::size_t object = 1; object <= count; ++object) {
-        if (indegree[object] == 0) {
-            ready.push(object);
+    Graph graph(n);
+    for (int i = 0; i < m; ++i) {
+        int before = 0;
+        int after = 0;
+        input >> before >> after;
+        if (!input || before < 1 || before > n || after < 1 || after > n) {
+            return std::nullopt;
+        }
+        graph[before - 1].push_back(after - 1);
+    }
+    return graph;
+}
+
+std::optional<Order> topologicalSort(const Graph& graph) {
+    const int n = static_cast<int>(graph.size());
+
+    std::vector<int> incoming(n);
+    for (const auto& targets : graph) {
+        for (int to : targets) {
+            ++incoming[to];
+        }
+    }
+
+    std::priority_queue<int, std::vector<int>, std::greater<>> ready;
+    for (int v = 0; v < n; ++v) {
+        if (incoming[v] == 0) {
+            ready.push(v);
         }
     }
 
     Order order;
-    order.reserve(count);
     while (!ready.empty()) {
-        const std::size_t object = ready.top();
+        const int v = ready.top();
         ready.pop();
-        order.push_back(object);
-        for (const std::size_t target : next[object]) {
-            if (--indegree[target] == 0) {
-                ready.push(target);
+        order.push_back(v);
+
+        for (int to : graph[v]) {
+            if (--incoming[to] == 0) {
+                ready.push(to);
             }
         }
     }
-    if (order.size() != count) {
+
+    if (static_cast<int>(order.size()) < n) {
         return std::nullopt;
     }
     return order;
 }
 
-namespace {
-
-std::size_t readNumber(std::istream& input) {
-    std::string token;
-    if (!(input >> token)) {
-        throw std::invalid_argument("unexpected end of input");
-    }
-    std::size_t value = 0;
-    const auto [end, error] = std::from_chars(token.data(), token.data() + token.size(), value);
-    if (error != std::errc{} || end != token.data() + token.size()) {
-        throw std::invalid_argument("invalid number '" + token + "'");
-    }
-    return value;
-}
-
-std::size_t readObject(std::istream& input, std::size_t count) {
-    const std::size_t object = readNumber(input);
-    if (object == 0 || object > count) {
-        throw std::invalid_argument("object " + std::to_string(object) + " is out of range");
-    }
-    return object;
-}
-
-}
-
-std::string formatOrder(const Order& order) {
-    std::string result;
-    for (const std::size_t object : order) {
-        if (!result.empty()) {
-            result += ' ';
-        }
-        result += std::to_string(object);
-    }
-    return result;
-}
-
-void runOrdering(std::istream& input, std::ostream& output) {
-    const std::size_t count = readNumber(input);
-    const std::size_t total = readNumber(input);
-    std::vector<Constraint> constraints;
-    for (std::size_t index = 0; index < total; ++index) {
-        const std::size_t before = readObject(input, count);
-        const std::size_t after = readObject(input, count);
-        constraints.push_back(Constraint{.before = before, .after = after});
-    }
-
-    const std::optional<Order> order = topologicalSort(count, constraints);
+void writeOrder(std::ostream& output, const std::optional<Order>& order) {
     if (!order) {
         output << "-1\n";
         return;
     }
-    output << formatOrder(*order) << '\n';
+
+    for (std::size_t i = 0; i < order->size(); ++i) {
+        if (i > 0) {
+            output << ' ';
+        }
+        output << (*order)[i] + 1;
+    }
+    output << '\n';
 }
 
 int main() {
     std::ios::sync_with_stdio(false);
     std::cin.tie(nullptr);
 
-    try {
-        runOrdering(std::cin, std::cout);
-    } catch (const std::exception& error) {
-        std::cerr << "ERROR: " << error.what() << '\n';
+    const auto graph = readGraph(std::cin);
+    if (!graph) {
         return 1;
     }
-    return 0;
+
+    writeOrder(std::cout, topologicalSort(*graph));
 }

@@ -1,14 +1,9 @@
 #pragma once
 
-#include <cstddef>
 #include <optional>
 #include <vector>
 
-using Order = std::vector<std::size_t>;
+using Graph = std::vector<std::vector<int>>;
+using Order = std::vector<int>;
 
-struct Constraint {
-    std::size_t before = 0;
-    std::size_t after = 0;
-};
-
-std::optional<Order> topologicalSort(std::size_t count, const std::vector<Constraint>& constraints);
+std::optional<Order> topologicalSort(const Graph& graph);
