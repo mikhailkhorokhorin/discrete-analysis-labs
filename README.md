@@ -10,3 +10,4 @@
 | 7 | [Matrix Traversal](lab7/) |
 | 8 | [Topological Sort](lab8/) |
 | 9 | [Bellman–Ford Shortest Path](lab9/) |
+| CW | [LZ77 Compression](coursework/) |
