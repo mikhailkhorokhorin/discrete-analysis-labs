@@ -9,3 +9,4 @@
 | 5 | [Longest Common Substring](lab5/) |
 | 7 | [Matrix Traversal](lab7/) |
 | 8 | [Topological Sort](lab8/) |
+| 9 | [Bellman–Ford Shortest Path](lab9/) |
